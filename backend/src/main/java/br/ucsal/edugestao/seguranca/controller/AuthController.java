@@ -10,6 +10,7 @@ import br.ucsal.edugestao.usuario.repository.UsuarioRepository;
 import jakarta.validation.Valid;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -34,6 +35,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
+    @Transactional(readOnly = true)
     public LoginResponse login(@Valid @RequestBody LoginRequest req) {
         Usuario usuario = usuarioRepository.findByEmailIgnoreCase(req.email().trim())
                 .orElseThrow(() -> new BadCredentialsException("Credenciais invalidas."));
@@ -47,6 +49,7 @@ public class AuthController {
     }
 
     @GetMapping("/me")
+    @Transactional(readOnly = true)
     public UsuarioResponse me() {
         return UsuarioResponse.fromEntity(acessoService.obterUsuarioLogado());
     }
